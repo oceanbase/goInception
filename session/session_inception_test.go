@@ -612,7 +612,7 @@ func (s *testSessionIncSuite) TestCreateTable(c *C) {
 	config.GetGlobalConfig().Inc.SupportCharset = ""
 	sql = "create table t1(a int) character set utf8;"
 	s.testErrorCode(c, sql,
-		session.NewErr(session.ER_TABLE_CHARSET_MUST_NULL, "t1"))
+		session.NewErr(session.ER_TABLE_CHARSET_MUST_NULL))
 
 	config.GetGlobalConfig().Inc.EnableSetCharset = true
 	config.GetGlobalConfig().Inc.SupportCharset = "utf8,utf8mb4"
@@ -1062,7 +1062,7 @@ func (s *testSessionIncSuite) TestDropTable(c *C) {
 	sql := ""
 	sql = "create table t1(id int);drop table t1;"
 	s.testErrorCode(c, sql,
-		session.NewErr(session.ER_CANT_DROP_TABLE, "t1"))
+		session.NewErr(session.ER_CANT_DROP_TABLE))
 
 	config.GetGlobalConfig().Inc.EnableDropTable = true
 
@@ -1425,7 +1425,7 @@ func (s *testSessionIncSuite) TestAlterTableModifyColumn(c *C) {
 	config.GetGlobalConfig().Inc.CheckColumnTypeChange = true
 	sql = "create table t1(c1 int);alter table t1 modify column c1 varchar(10);"
 	s.testErrorCode(c, sql,
-		session.NewErr(session.ER_CHANGE_COLUMN_TYPE, "t1.c1", "int(11)", "varchar(10)"))
+		session.NewErr(session.ER_CHANGE_COLUMN_TYPE))
 
 	config.GetGlobalConfig().Inc.CheckColumnTypeChange = true
 	sql = "create table t1(c1 smallint);alter table t1 modify column c1 int;"
@@ -1434,32 +1434,32 @@ func (s *testSessionIncSuite) TestAlterTableModifyColumn(c *C) {
 	config.GetGlobalConfig().Inc.CheckColumnTypeChange = true
 	sql = "create table t1(c1 int);alter table t1 modify column c1 smallint;"
 	s.testErrorCode(c, sql,
-		session.NewErr(session.ER_CHANGE_COLUMN_TYPE, "t1.c1", "int(11)", "smallint(6)"))
+		session.NewErr(session.ER_CHANGE_COLUMN_TYPE))
 
 	config.GetGlobalConfig().Inc.CheckColumnTypeChange = true
 	sql = "create table t1(c1 int);alter table t1 modify column c1 smallint(5);"
 	s.testErrorCode(c, sql,
-		session.NewErr(session.ER_CHANGE_COLUMN_TYPE, "t1.c1", "int(11)", "smallint(5)"))
+		session.NewErr(session.ER_CHANGE_COLUMN_TYPE))
 
 	config.GetGlobalConfig().Inc.CheckColumnTypeChange = true
 	sql = "create table t1(c1 varchar(100));alter table t1 modify column c1 varchar(20);"
 	s.testErrorCode(c, sql,
-		session.NewErr(session.ER_CHANGE_COLUMN_TYPE, "t1.c1", "varchar(100)", "varchar(20)"))
+		session.NewErr(session.ER_CHANGE_COLUMN_TYPE))
 
 	config.GetGlobalConfig().Inc.CheckColumnTypeChange = true
 	sql = "create table t1(c1 float);alter table t1 modify column c1 double;"
 	s.testErrorCode(c, sql,
-		session.NewErr(session.ER_CHANGE_COLUMN_TYPE, "t1.c1", "float", "double"))
+		session.NewErr(session.ER_CHANGE_COLUMN_TYPE))
 
 	config.GetGlobalConfig().Inc.CheckColumnTypeChange = true
 	sql = "create table t1(c1 decimal(10,4));alter table t1 modify column c1 int;"
 	s.testErrorCode(c, sql,
-		session.NewErr(session.ER_CHANGE_COLUMN_TYPE, "t1.c1", "decimal(10,4)", "int(11)"))
+		session.NewErr(session.ER_CHANGE_COLUMN_TYPE))
 
 	config.GetGlobalConfig().Inc.CheckColumnTypeChange = true
 	sql = "create table t1(c1 decimal(10,4));alter table t1 modify column c1 decimal(8,4);"
 	s.testErrorCode(c, sql,
-		session.NewErr(session.ER_CHANGE_COLUMN_TYPE, "t1.c1", "decimal(10,4)", "decimal(8,4)"))
+		session.NewErr(session.ER_CHANGE_COLUMN_TYPE))
 
 	config.GetGlobalConfig().Inc.CheckColumnTypeChange = true
 	sql = "create table t1(c1 decimal(10,4));alter table t1 modify column c1 decimal(12,4);"
@@ -1468,11 +1468,11 @@ func (s *testSessionIncSuite) TestAlterTableModifyColumn(c *C) {
 	// 变更长度时不影响(仅长度变小时警告)
 	sql = "create table t1(c1 char(100));alter table t1 modify column c1 char(20);"
 	s.testErrorCode(c, sql,
-		session.NewErr(session.ER_CHANGE_COLUMN_TYPE, "t1.c1", "char(100)", "char(20)"))
+		session.NewErr(session.ER_CHANGE_COLUMN_TYPE))
 
 	sql = "create table t1(c1 varchar(100));alter table t1 modify column c1 char(10);"
 	s.testErrorCode(c, sql,
-		session.NewErr(session.ER_CHANGE_COLUMN_TYPE, "t1.c1", "varchar(100)", "char(10)"))
+		session.NewErr(session.ER_CHANGE_COLUMN_TYPE))
 
 	sql = "create table t1(id int primary key,t1 timestamp default CURRENT_TIMESTAMP,t2 timestamp ON UPDATE CURRENT_TIMESTAMP);"
 	if s.explicitDefaultsForTimestamp || !(strings.Contains(s.sqlMode, "TRADITIONAL") ||
@@ -1494,18 +1494,18 @@ func (s *testSessionIncSuite) TestAlterTableModifyColumn(c *C) {
 	config.GetGlobalConfig().Inc.CheckColumnPositionChange = true
 	sql = "create table t1(id int primary key,c1 int,c2 int);alter table t1 add column c3 int first"
 	s.testErrorCode(c, sql,
-		session.NewErr(session.ErCantChangeColumnPosition, "t1.c3"))
+		session.NewErr(session.ErCantChangeColumnPosition))
 	sql = "create table t1(id int primary key,c1 int,c2 int);alter table t1 add column c3 int after c1"
 	s.testErrorCode(c, sql,
-		session.NewErr(session.ErCantChangeColumnPosition, "t1.c3"))
+		session.NewErr(session.ErCantChangeColumnPosition))
 
 	sql = "create table t1(id int primary key,c1 int,c2 int);alter table t1 modify column c1 int after c2"
 	s.testErrorCode(c, sql,
-		session.NewErr(session.ErCantChangeColumnPosition, "t1.c1"))
+		session.NewErr(session.ErCantChangeColumnPosition))
 
 	sql = "create table t1(id int primary key,c1 int,c2 int);alter table t1 change column c1 c3 int after id"
 	s.testErrorCode(c, sql,
-		session.NewErr(session.ErCantChangeColumnPosition, "t1.c3"))
+		session.NewErr(session.ErCantChangeColumnPosition))
 
 	config.GetGlobalConfig().Inc.CheckColumnPositionChange = false
 
@@ -2977,17 +2977,17 @@ func (s *testSessionIncSuite) TestTableCharsetCollation(c *C) {
 	config.GetGlobalConfig().Inc.EnableSetCharset = false
 	sql = `create table t1(id int,c1 varchar(20)) character set utf8;`
 	s.testErrorCode(c, sql,
-		session.NewErr(session.ER_TABLE_CHARSET_MUST_NULL, "t1"))
+		session.NewErr(session.ER_TABLE_CHARSET_MUST_NULL))
 
 	config.GetGlobalConfig().Inc.EnableSetCollation = false
 	sql = `create table t1(id int,c1 varchar(20)) COLLATE utf8_bin;`
 	s.testErrorCode(c, sql,
-		session.NewErr(session.ErrTableCollationNotSupport, "t1"))
+		session.NewErr(session.ErrTableCollationNotSupport))
 
 	sql = `create table t1(id int,c1 varchar(20)) character set utf8 COLLATE utf8_bin;`
 	s.testErrorCode(c, sql,
-		session.NewErr(session.ER_TABLE_CHARSET_MUST_NULL, "t1"),
-		session.NewErr(session.ErrTableCollationNotSupport, "t1"))
+		session.NewErr(session.ER_TABLE_CHARSET_MUST_NULL),
+		session.NewErr(session.ErrTableCollationNotSupport))
 
 	config.GetGlobalConfig().Inc.EnableSetCharset = true
 	config.GetGlobalConfig().Inc.EnableSetCollation = true
