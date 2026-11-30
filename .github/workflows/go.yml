@@ -19,13 +19,13 @@ jobs:
     timeout-minutes: 60
     steps:
       - name: Check out code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           # Disabling shallow clone is recommended for improving relevancy of reporting
           fetch-depth: 0
 
       - name: Set up Go
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@v6
         with:
           go-version-file: go.mod
           cache: true
@@ -33,7 +33,7 @@ jobs:
 
       - name: Install MySQL Service
         # Pin a release that provides MySQL 5.7 for Ubuntu 24.04.
-        uses: shogo82148/actions-setup-mysql@b9917bb49fa1c316abfb6931011d54da7f5470d9 # v1.45.0
+        uses: shogo82148/actions-setup-mysql@1eff91b7d5376d79ebf3692bbb2a0c8879372151 # v1.48.0
         with:
           mysql-version: "5.7"
           root-password: "root"
