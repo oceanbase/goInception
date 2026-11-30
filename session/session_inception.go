@@ -1801,8 +1801,7 @@ func (s *session) mysqlServerVersion() {
 			s.appendErrorMsg(err.Error())
 		}
 	} else {
-		emptyInnodbLargePrefix := true
-		innodbLargePrefix := false
+		hasInnodbLargePrefix := false
 		for rows.Next() {
 			rows.Scan(&name, &value)
 
@@ -1853,8 +1852,8 @@ func (s *session) mysqlServerVersion() {
 					}
 				}
 			case "innodb_large_prefix":
-				emptyInnodbLargePrefix = false
-				innodbLargePrefix = (value == "ON" || value == "1")
+				hasInnodbLargePrefix = true
+				s.innodbLargePrefix = (value == "ON" || value == "1")
 			case "sql_mode":
 				if err := s.sessionVars.SetSystemVar(variable.SQLModeVar, value); err != nil {
 					log.Errorf("con:%d %v", s.sessionVars.ConnectionID, err)
@@ -1892,8 +1891,8 @@ func (s *session) mysqlServerVersion() {
 		s.innodbLargePrefix = resolveInnodbLargePrefix(
 			s.dbType,
 			s.dbVersion,
-			!emptyInnodbLargePrefix,
-			innodbLargePrefix,
+			hasInnodbLargePrefix,
+			s.innodbLargePrefix,
 		)
 
 		if !s.enforeGtidConsistency && strings.HasPrefix(s.gtidMode, "ON") {
