@@ -1,0 +1,25 @@
+session/session_inception_exec_test.go
+  s_2b8d68bc269d48::t_e1a5e390f49ba6 1110
+session/session_inception_test.go
+  s_2b8d68bc269d48::t_e1a5e390f49ba6 615,1065,1428,1437,1442,1447,1452,1457,1462,1471,1475,1497,1500,1504,1508,2980,2985,2989-2990
+session/session_inception.go
+  s_2b8d68bc269d48::t_e1a5e390f49ba6 4570
+config/config.toml.default
+  s_2b8d68bc269d48::t_0c22ca9fc1d341 64,231-235,238,241-245,250-251,284,325,329,364-365,380
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c525990567f6a08e68d50df1c8cb3328f5e9dc22",
+  "prompts": {},
+  "sessions": {
+    "s_2b8d68bc269d48": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a15c4b-3545-7b50-ae5f-89ab223aeef8",
+        "model": "gpt-5.6-sol"
+      },
+      "human_author": "xxsc0529 <xxsc0529@163.com>"
+    }
+  }
+}
