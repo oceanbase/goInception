@@ -1,4 +1,5 @@
 name: Go
+
 on:
   push:
     branches:
@@ -8,21 +9,31 @@ on:
   pull_request:
     types: [opened, synchronize, reopened]
 
+permissions:
+  contents: read
+
 jobs:
   build:
     name: Build
-    runs-on: ubuntu-20.04
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
     steps:
-      - name: Stop default MySQL
-        run: |
-          sudo systemctl stop mysql
-
-      - uses: actions/checkout@v3
+      - name: Check out code
+        uses: actions/checkout@v4
         with:
           # Disabling shallow clone is recommended for improving relevancy of reporting
           fetch-depth: 0
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+          cache-dependency-path: go.sum
+
       - name: Install MySQL Service
-        uses: shogo82148/actions-setup-mysql@v1
+        # Pin a release that provides MySQL 5.7 for Ubuntu 24.04.
+        uses: shogo82148/actions-setup-mysql@b9917bb49fa1c316abfb6931011d54da7f5470d9 # v1.45.0
         with:
           mysql-version: "5.7"
           root-password: "root"
@@ -40,43 +51,27 @@ jobs:
             binlog-format = row
             gtid-mode = ON
             enforce_gtid_consistency = ON
-      - run: mysql -uroot -p'root' -e 'SELECT version()'
 
-      - name: Show MySQL Variables
-        run: mysql -uroot -p'root' -e "show variables where Variable_name in ('server_id','log_bin','lower_case_table_names','version');"
+      - name: Verify MySQL Configuration
+        env:
+          MYSQL_PWD: root
+        run: |
+          mysql -uroot -e 'SELECT version()'
+          mysql -uroot -e "show variables where Variable_name in ('server_id','log_bin','lower_case_table_names','version');"
 
       - name: Init MySQL Database and User
+        env:
+          MYSQL_PWD: root
         run: |
-          export MYSQL_PWD=root
           mysql -uroot -e "create database if not exists test DEFAULT CHARACTER SET utf8;create database if not exists test_inc DEFAULT CHARACTER SET utf8;create user test@'127.0.0.1' identified by 'test';"
           mysql -uroot -e "grant all on *.* to test@'127.0.0.1';FLUSH PRIVILEGES;"
-          mysql -uroot -p'root' -e "show databases;show variables like 'explicit_defaults_for_timestamp';"
-
-      - name: Waiting for MySQL to be ready
-        run: |
-          sleep 2
-          for i in `seq 1 10`;
-          do
-            nc -z 127.0.0.1 3306 && echo Success && exit 0
-            echo -n .
-            sleep 2
-          done
-          echo Failed waiting for MySQL && exit 1
-
-      - name: Set up Go
-        uses: actions/setup-go@v2
-        with:
-          go-version: 1.22.1
-        id: go
-
-      - name: Check out code
-        uses: actions/checkout@v2
+          mysql -uroot -e "show databases;show variables like 'explicit_defaults_for_timestamp';"
 
       - name: Install pt-online-schema-change
         run: |
           sudo cp ./bin/pt-online-schema-change  /usr/local/bin/pt-online-schema-change
           sudo chmod +x /usr/local/bin/pt-online-schema-change
-          sudo apt-get install libdbi-perl libdbd-mysql-perl
+          sudo apt-get install -y libdbi-perl libdbd-mysql-perl
 
       - name: Install gh-ost
         run: |
