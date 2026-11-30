@@ -1,0 +1,19 @@
+.github/workflows/go.yml
+  s_2b8d68bc269d48::t_b5451257083c50 22,28,36
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "8bc5698eaa9b8ecf79edda50dbad2b9a26ec13ec",
+  "prompts": {},
+  "sessions": {
+    "s_2b8d68bc269d48": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a15c4b-3545-7b50-ae5f-89ab223aeef8",
+        "model": "gpt-5.6-sol"
+      },
+      "human_author": "xxsc0529 <xxsc0529@163.com>"
+    }
+  }
+}
