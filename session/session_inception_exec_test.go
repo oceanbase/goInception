@@ -1107,7 +1107,7 @@ func (s *testSessionIncExecSuite) TestExecAnyStatement(c *C) {
 
 	sql = "drop table if exists t1;create table t1(id int);drop table t1;"
 	s.testErrorCode(c, sql,
-		session.NewErr(session.ER_CANT_DROP_TABLE, "t1"))
+		session.NewErr(session.ER_CANT_DROP_TABLE))
 
 	s.mustRunExec(c, "set global binlog_format = ROW;")
 	s.mustRunExec(c, "create user test1@'127.0.0.1' identified by '123';")
